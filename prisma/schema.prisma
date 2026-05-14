@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id String @id @default(uuid())
+
+  name String
+
+  email String @unique
+
+  password String?
+
+  role String @default("tenant_admin")
+
+  tenantId String?
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id])
+
+  avatar String?
+
+  googleId String? @unique
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+
+  refreshTokens RefreshToken[]
+
+  passwordResetTokens PasswordResetToken[]
+}
+
+model Lead {
+  id     String  @id @default(uuid())
+  name   String
+  phone  String
+  email  String?
+  source String?
+  status String  @default("new")
+
+  tenantId String
+
+  createdAt DateTime @default(now())
+}
+
+model Customer {
+  id String @id @default(uuid())
+
+  name  String
+  phone String
+  email String?
+
+  tenantId String
+
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id String @id @default(uuid())
+
+  name String
+  sku  String @unique
+
+  price Float
+
+  stock Int @default(0)
+
+  tenantId String
+
+  createdAt DateTime @default(now())
+}
+
+model Invoice {
+  id String @id @default(uuid())
+
+  invoiceNo String @unique
+
+  total Float
+
+  status String @default("pending")
+
+  tenantId String
+
+  createdAt DateTime @default(now())
+}
+
+model Tenant {
+  id String @id @default(uuid())
+
+  name String
+
+  slug String @unique
+
+  logo String?
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+
+  users User[]
+}
+
+model RefreshToken {
+  id String @id @default(uuid())
+
+  token String @unique
+
+  expiresAt DateTime
+
+  userId String @unique
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model PasswordResetToken {
+  id String @id @default(uuid())
+
+  token String @unique
+
+  expiresAt DateTime
+
+  userId String @unique
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}

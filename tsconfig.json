@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "ignoreDeprecations": "6.0",
+
+    "baseUrl": "./src",
+    "paths": {
+      "@core/*":    ["core/*"],
+      "@shared/*":  ["shared/*"],
+      "@modules/*": ["modules/*"],
+      "@app/*":     ["app/*"]
+    }
+  },
+  "include": ["src"]
+}

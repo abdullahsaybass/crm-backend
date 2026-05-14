@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Tenant ────────────────────────────────────────────────────
+model Tenant {
+  id           String    @id @default(uuid())
+  name         String
+  slug         String    @unique
+  logo         String?
+  primaryColor String?   @default("#1a56db")
+  faviconUrl   String?
+  email        String?
+  phone        String?
+  address      String?
+  website      String?
+  isActive     Boolean   @default(true)
+  plan         String    @default("trial")
+  trialEndsAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  users User[]
+
+  @@map("tenants")
+}
+
+// ── User ──────────────────────────────────────────────────────
+model User {
+  id          String    @id @default(uuid())
+  name        String
+  email       String    @unique
+  password    String?
+  role        String    @default("staff")
+  phone       String?
+  designation String?
+  avatar      String?
+  googleId    String?   @unique
+  isActive    Boolean   @default(true)
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  refreshToken        RefreshToken?
+  passwordResetTokens PasswordResetToken[]
+
+  @@map("users")
+}
+
+// ── Refresh Token ─────────────────────────────────────────────
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+// ── Password Reset Token ──────────────────────────────────────
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
+}
+
+// ── Lead ──────────────────────────────────────────────────────
+model Lead {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String
+  email     String?
+  source    String?
+  status    String   @default("new")
+  tenantId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("leads")
+}
+
+// ── Customer ──────────────────────────────────────────────────
+model Customer {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String
+  email     String?
+  tenantId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("customers")
+}
+
+// ── Product ───────────────────────────────────────────────────
+model Product {
+  id        String   @id @default(uuid())
+  name      String
+  sku       String   @unique
+  price     Float
+  stock     Int      @default(0)
+  tenantId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("products")
+}
+
+// ── Invoice ───────────────────────────────────────────────────
+model Invoice {
+  id        String   @id @default(uuid())
+  invoiceNo String   @unique
+  total     Float
+  status    String   @default("pending")
+  tenantId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("invoices")
+}
